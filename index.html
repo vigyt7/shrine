@@ -388,6 +388,9 @@
           <button id="btn-record-reel" type="button" class="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-pink-400/60 bg-gradient-to-r from-fuchsia-700/80 via-pink-600/80 to-orange-500/80 px-3 py-2 text-xs font-bold text-white shadow-md transition hover:brightness-110 active:scale-[0.98]">
             🎬 Record Reel Video
           </button>
+          <a id="link-download-reel" href="#" download="temple-reel.mp4" class="hidden col-span-2 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/60 bg-emerald-950/70 px-3 py-2 text-xs font-bold text-emerald-200 transition hover:bg-emerald-900/70">
+            ⬇️ Download Last Reel
+          </a>
         </div>
 
         <!-- Theme Selector -->
@@ -1688,7 +1691,7 @@
     }, { once: true });
 
     /**
-     * Pure-JS Temple Canvas Recorder (9:16 Reels-ready, no screen-share prompt)
+     * Pure-JS Temple Canvas Recorder (9:16 Reels-ready, renders exact shrine SVGs & portrait)
      */
     let isRecordingReel = false;
     let reelRecorder = null;
@@ -1696,96 +1699,76 @@
     let reelTimerInterval = null;
     let reelSeconds = 0;
     let reelRafId = null;
-    let doorAnimProgress = 0; // 0 = closed, 1 = open (for smooth canvas door animation)
-    function drawGopuramRoof(ctx, x, y, w, h) {
-      const sx = w / 504;
-      const sy = h / 162;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(sx, sy);
+    let doorAnimProgress = 0;
+    let reelAssets = null;
 
-      const brassGrad = ctx.createLinearGradient(0, 0, 0, 162);
-      brassGrad.addColorStop(0, '#fff4c4');
-      brassGrad.addColorStop(0.35, '#e5bd54');
-      brassGrad.addColorStop(0.7, '#a87616');
-      brassGrad.addColorStop(1, '#5c3d09');
-
-      const stoneGrad = ctx.createLinearGradient(0, 0, 0, 162);
-      stoneGrad.addColorStop(0, '#5b3322');
-      stoneGrad.addColorStop(0.5, '#3a1e13');
-      stoneGrad.addColorStop(1, '#1e0e09');
-
-      // 5 Kalash Spires
-      ctx.fillStyle = brassGrad;
-      [[192, 18, 8], [222, 16, 5], [252, 15, 2], [282, 16, 5], [312, 18, 8]].forEach(([cx, by, ty]) => {
-        ctx.beginPath();
-        ctx.moveTo(cx - 4, by);
-        ctx.lineTo(cx, ty);
-        ctx.lineTo(cx + 4, by);
-        ctx.closePath();
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(cx, ty, 2.4, 0, Math.PI * 2);
-        ctx.fill();
+    function svgElToCanvas(svgEl, w, h, hideSelector = null) {
+      return new Promise((resolve) => {
+        if (!svgEl) return resolve(null);
+        try {
+          const clone = svgEl.cloneNode(true);
+          clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+          clone.setAttribute('width', String(w));
+          clone.setAttribute('height', String(h));
+          if (hideSelector) {
+            clone.querySelectorAll(hideSelector).forEach((n) => {
+              n.setAttribute('opacity', '0');
+              n.style.opacity = '0';
+            });
+          }
+          const xml = new XMLSerializer().serializeToString(clone);
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const cctx = c.getContext('2d');
+            cctx.drawImage(img, 0, 0, w, h);
+            resolve(c);
+          };
+          img.onerror = () => resolve(null);
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+        } catch (_) {
+          resolve(null);
+        }
       });
+    }
 
-      // Top Barrel-Vaulted Shala Roof
-      ctx.fillStyle = stoneGrad;
-      ctx.strokeStyle = brassGrad;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(170, 40);
-      ctx.quadraticCurveTo(176, 18, 252, 16);
-      ctx.quadraticCurveTo(328, 18, 334, 40);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = brassGrad;
-      ctx.fillRect(160, 38, 184, 8);
-
-      // Tier 1
-      ctx.fillStyle = stoneGrad;
-      ctx.fillRect(136, 46, 232, 28);
-      ctx.strokeStyle = '#d4a336';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(136, 46, 232, 28);
-      ctx.fillStyle = '#f3d27a';
-      [156, 192, 242, 296, 332].forEach((rx) => {
-        ctx.beginPath();
-        ctx.roundRect(rx, 50, rx === 242 ? 20 : 16, rx === 242 ? 21 : 18, 8);
-        ctx.fill();
-      });
-      ctx.fillStyle = brassGrad;
-      ctx.fillRect(122, 72, 260, 9);
-
-      // Tier 2
-      ctx.fillStyle = stoneGrad;
-      ctx.fillRect(92, 81, 320, 30);
-      ctx.strokeRect(92, 81, 320, 30);
-      ctx.fillStyle = '#e5bd54';
-      [114, 154, 196, 240, 290, 332, 372].forEach((rx) => {
-        ctx.beginPath();
-        ctx.roundRect(rx, 85, rx === 240 ? 24 : 18, rx === 240 ? 23 : 20, 9);
-        ctx.fill();
-      });
-      ctx.fillStyle = brassGrad;
-      ctx.fillRect(74, 109, 356, 10);
-
-      // Tier 3
-      ctx.fillStyle = stoneGrad;
-      ctx.fillRect(34, 119, 436, 26);
-      ctx.strokeStyle = '#f6d881';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(34, 119, 436, 26);
-      ctx.fillStyle = brassGrad;
-      ctx.beginPath();
-      ctx.arc(252, 132, 11, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Heavy Horizontal Mandapam Beam
-      ctx.fillStyle = brassGrad;
-      ctx.fillRect(12, 143, 480, 14);
-      ctx.restore();
+    async function prepareReelAssets() {
+      if (reelAssets) return reelAssets;
+      const [
+        gopuram,
+        doorLeft,
+        doorRight,
+        bell,
+        lampLeftOn,
+        lampLeftOff,
+        lampCenterOn,
+        lampCenterOff,
+        lampRightOn,
+        lampRightOff,
+        thaliSvg
+      ] = await Promise.all([
+        svgElToCanvas(document.querySelector('#temple-stage svg[aria-label="Temple Gopuram Roof"]'), 504, 162),
+        svgElToCanvas(document.querySelector('.temple-door-left svg'), 180, 360),
+        svgElToCanvas(document.querySelector('.temple-door-right svg'), 180, 360),
+        svgElToCanvas(document.querySelector('#temple-bell svg'), 36, 34),
+        svgElToCanvas(document.querySelector('#lamp-left svg'), 56, 96),
+        svgElToCanvas(document.querySelector('#lamp-left svg'), 56, 96, '.flame-group'),
+        svgElToCanvas(document.querySelector('#lamp-center svg'), 56, 44),
+        svgElToCanvas(document.querySelector('#lamp-center svg'), 56, 44, '.flame-group'),
+        svgElToCanvas(document.querySelector('#lamp-right svg'), 56, 96),
+        svgElToCanvas(document.querySelector('#lamp-right svg'), 56, 96, '.flame-group'),
+        svgElToCanvas(document.querySelector('#aarti-thali svg'), 90, 54)
+      ]);
+      reelAssets = {
+        gopuram, doorLeft, doorRight, bell,
+        lampLeftOn, lampLeftOff,
+        lampCenterOn, lampCenterOff,
+        lampRightOn, lampRightOff,
+        thaliSvg
+      };
+      return reelAssets;
     }
 
     function formatRecTime(sec) {
@@ -1818,71 +1801,106 @@
     function renderTempleFrameToCanvas(ctx, W, H, now) {
       const theme = document.body.getAttribute('data-theme') || 'temple';
       const palettes = {
-        temple: { bgTop: '#2d160d', bgBot: '#140905', sanctum: '#2c150c', glow: 'rgba(255,196,84,0.34)', pillar: '#3c2d26', door: '#2d1308', altar: '#1c1412', lower: '#33231b' },
-        maroon: { bgTop: '#4a1023', bgBot: '#18040b', sanctum: '#4b1224', glow: 'rgba(255,168,120,0.34)', pillar: '#4a1525', door: '#2e0b16', altar: '#240a13', lower: '#3e1523' },
-        sandal: { bgTop: '#5c4024', bgBot: '#21150a', sanctum: '#5e3e21', glow: 'rgba(255,232,168,0.4)', pillar: '#6e4b2a', door: '#3d2410', altar: '#2e1f11', lower: '#4e351e' }
+        temple: {
+          bgTop: '#2d160d', bgBot: '#140905',
+          sanctumTop: '#1b0d08', sanctumMid: '#2c150c', sanctumBot: '#160a06',
+          glow: 'rgba(255,196,84,0.34)',
+          pillarStops: ['#1f1714', '#3c2d26', '#523f35', '#261c18', '#523f35', '#3c2d26', '#1f1714'],
+          goldStops: ['#6e480a', '#ffefb0', '#c9972c', '#ffefb0', '#6e480a'],
+          doorTop: '#432010', doorMid: '#2d1308', doorBot: '#210d05',
+          altarTop: '#2d211d', altarBot: '#120c0a',
+          lowerTop: '#3c2a21', lowerBot: '#241813'
+        },
+        maroon: {
+          bgTop: '#4a1023', bgBot: '#18040b',
+          sanctumTop: '#2d0915', sanctumMid: '#4b1224', sanctumBot: '#1d060d',
+          glow: 'rgba(255,168,120,0.36)',
+          pillarStops: ['#260a13', '#4a1525', '#631e33', '#2d0c16', '#631e33', '#4a1525', '#260a13'],
+          goldStops: ['#7a2c44', '#ffd6e0', '#d97892', '#ffd6e0', '#7a2c44'],
+          doorTop: '#491524', doorMid: '#2e0b16', doorBot: '#1d060e',
+          altarTop: '#3c1421', altarBot: '#14050a',
+          lowerTop: '#4f1c2d', lowerBot: '#2b0d17'
+        },
+        sandal: {
+          bgTop: '#3a291a', bgBot: '#20150d',
+          sanctumTop: '#3d2815', sanctumMid: '#5e3e21', sanctumBot: '#2b1b0e',
+          glow: 'rgba(255,225,150,0.40)',
+          pillarStops: ['#3a2614', '#6e4b2a', '#8a6139', '#47301b', '#8a6139', '#6e4b2a', '#3a2614'],
+          goldStops: ['#8c5a18', '#fff4cc', '#e0ad4f', '#fff4cc', '#8c5a18'],
+          doorTop: '#57371b', doorMid: '#3d2410', doorBot: '#29170a',
+          altarTop: '#4a331d', altarBot: '#1c1209',
+          lowerTop: '#634427', lowerBot: '#3b2715'
+        }
       };
       const pal = palettes[theme] || palettes.temple;
+      const assets = reelAssets || {};
 
       // 1. Background (9:16 Reels canvas)
-      const bgGrad = ctx.createRadialGradient(W / 2, H * 0.25, 20, W / 2, H * 0.45, H * 0.72);
+      const bgGrad = ctx.createRadialGradient(W / 2, H * 0.2, 20, W / 2, H * 0.48, H * 0.75);
       bgGrad.addColorStop(0, pal.bgTop);
       bgGrad.addColorStop(1, pal.bgBot);
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // Temple geometry inside 540x960 frame
-      const tx = 30;
-      const tw = W - 60; // 480
-      const gopuramY = 64;
-      const gopuramH = 154;
-      const sanctumY = gopuramY + gopuramH - 6;
-      const sanctumH = 385;
-      const pillarW = 46;
+      // Vertically centered temple geometry inside 540x960 frame
+      const tx = 32;
+      const tw = 476;
+      const gopuramW = 504;
+      const gopuramH = 162;
+      const gopuramY = 104;
+      const sanctumY = gopuramY + gopuramH - 8;
+      const sanctumH = 370;
+      const pillarW = 48;
       const innerX = tx + pillarW;
-      const innerW = tw - pillarW * 2; // 388
+      const innerW = tw - pillarW * 2; // 380
 
       // 2. Sanctum Backdrop
-      ctx.fillStyle = pal.sanctum;
+      const sBg = ctx.createLinearGradient(0, sanctumY, 0, sanctumY + sanctumH);
+      sBg.addColorStop(0, pal.sanctumTop);
+      sBg.addColorStop(0.55, pal.sanctumMid);
+      sBg.addColorStop(1, pal.sanctumBot);
+      ctx.fillStyle = sBg;
       ctx.fillRect(innerX, sanctumY, innerW, sanctumH);
-      const sGlow = ctx.createRadialGradient(W / 2, sanctumY + sanctumH * 0.45, 16, W / 2, sanctumY + sanctumH * 0.48, innerW * 0.65);
+
+      const sGlow = ctx.createRadialGradient(W / 2, sanctumY + sanctumH * 0.42, 12, W / 2, sanctumY + sanctumH * 0.45, innerW * 0.65);
       sGlow.addColorStop(0, pal.glow);
-      sGlow.addColorStop(1, 'rgba(0,0,0,0.68)');
+      sGlow.addColorStop(1, 'rgba(0,0,0,0.62)');
       ctx.fillStyle = sGlow;
       ctx.fillRect(innerX, sanctumY, innerW, sanctumH);
 
-      // Subtle inner arch line
+      // Subtle inner carved arch
       ctx.save();
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.24)';
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.22)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(innerX + 22, sanctumY + 28, innerW - 44, sanctumH - 42, [180, 180, 6, 6]);
+      ctx.roundRect(innerX + 20, sanctumY + 30, innerW - 40, sanctumH - 46, [180, 180, 6, 6]);
       ctx.stroke();
       ctx.restore();
 
-      // 3. Hanging Brass Bell
+      // 3. Hanging Brass Temple Bell (exact SVG)
       ctx.save();
-      ctx.translate(W / 2, sanctumY);
+      ctx.translate(W / 2, sanctumY - 2);
       ctx.fillStyle = '#d99b26';
       ctx.fillRect(-2, 0, 4, 24);
-      ctx.beginPath();
-      ctx.moveTo(0, 22);
-      ctx.bezierCurveTo(-10, 22, -13, 34, -17, 46);
-      ctx.lineTo(17, 46);
-      ctx.bezierCurveTo(13, 34, 10, 22, 0, 22);
-      ctx.closePath();
-      ctx.fillStyle = '#f3c653';
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(0, 48, 3.5, 0, Math.PI * 2);
-      ctx.fill();
+      if (assets.bell) {
+        ctx.drawImage(assets.bell, -18, 20, 36, 34);
+      }
       ctx.restore();
 
-      // 4. Portrait Frame + Live Image
+      // 4. Portrait Frame + Live Image (exact proportions & object-[50%_20%] crop)
       const pw = 176;
       const ph = 235;
       const px = (W - pw) / 2;
-      const py = sanctumY + 74;
+      const py = sanctumY + 66;
+
+      // Soft golden halo behind portrait
+      const pHalo = ctx.createRadialGradient(W / 2, py + ph / 2, 20, W / 2, py + ph / 2, 130);
+      pHalo.addColorStop(0, 'rgba(251, 191, 36, 0.24)');
+      pHalo.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = pHalo;
+      ctx.beginPath();
+      ctx.arc(W / 2, py + ph / 2, 130, 0, Math.PI * 2);
+      ctx.fill();
 
       ctx.save();
       ctx.beginPath();
@@ -1908,7 +1926,7 @@
 
       // Gold portrait border
       ctx.save();
-      ctx.strokeStyle = '#fbbf24';
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.92)';
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.roundRect(px, py, pw, ph, [88, 88, 12, 12]);
@@ -1919,17 +1937,17 @@
       const plaqueText = (el('plaque-text')?.textContent || '').trim();
       if (plaqueText) {
         ctx.save();
-        ctx.font = '800 13px Cinzel, "Noto Sans Tamil", serif';
-        const twText = Math.max(108, ctx.measureText(plaqueText).width + 28);
+        ctx.font = '800 12px Cinzel, "Noto Sans Tamil", serif';
+        const twText = Math.max(106, ctx.measureText(plaqueText).width + 28);
         const nx = (W - twText) / 2;
         const ny = py + ph - 8;
-        const nGrad = ctx.createLinearGradient(0, ny, 0, ny + 24);
+        const nGrad = ctx.createLinearGradient(0, ny, 0, ny + 22);
         nGrad.addColorStop(0, '#f3d27a');
         nGrad.addColorStop(0.5, '#c9972c');
         nGrad.addColorStop(1, '#8f620f');
         ctx.fillStyle = nGrad;
         ctx.beginPath();
-        ctx.roundRect(nx, ny, twText, 24, 5);
+        ctx.roundRect(nx, ny, twText, 22, 5);
         ctx.fill();
         ctx.strokeStyle = '#fff2b8';
         ctx.lineWidth = 1;
@@ -1937,13 +1955,13 @@
         ctx.fillStyle = '#241205';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(plaqueText, W / 2, ny + 12.5);
+        ctx.fillText(plaqueText, W / 2, ny + 11.5);
         ctx.restore();
       }
 
       // 5. Incense Sticks & Smoke
       if (incenseLit) {
-        const ix = innerX + 68;
+        const ix = innerX + 74;
         const iy = sanctumY + sanctumH - 14;
         ctx.save();
         ctx.strokeStyle = '#92400e';
@@ -1953,149 +1971,151 @@
         ctx.fillStyle = '#fb923c';
         ctx.beginPath(); ctx.arc(ix - 10, iy - 33, 2.5, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(ix + 8, iy - 35, 2.5, 0, Math.PI * 2); ctx.fill();
-        // Animated smoke puffs
         for (let s = 0; s < 3; s++) {
           const phase = ((now / 2600) + s * 0.33) % 1;
           const sy = iy - 38 - phase * 62;
           const sx = ix + Math.sin(phase * Math.PI * 2 + s) * 8;
-          ctx.fillStyle = `rgba(255, 248, 225, ${(1 - phase) * 0.35})`;
+          ctx.fillStyle = `rgba(255, 248, 225, ${(1 - phase) * 0.42})`;
           ctx.beginPath();
           ctx.arc(sx, sy, 4 + phase * 10, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.fillStyle = '#d97706';
-        ctx.beginPath(); ctx.roundRect(ix - 11, iy - 4, 22, 8, [6, 6, 0, 0]); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(ix - 12, iy - 4, 24, 9, [6, 6, 0, 0]); ctx.fill();
         ctx.restore();
       }
 
-      // 6. Smooth 3D-style Temple Doors
+      // 6. Smooth 3D-Swinging Ornate Temple Doors (exact door SVGs)
       const targetDoor = doorsOpen ? 1 : 0;
-      doorAnimProgress += (targetDoor - doorAnimProgress) * 0.1;
-      const veilAlpha = (1 - doorAnimProgress) * 0.65;
+      doorAnimProgress += (targetDoor - doorAnimProgress) * 0.09;
+      const veilAlpha = (1 - doorAnimProgress) * 0.68;
       if (veilAlpha > 0.01) {
         ctx.fillStyle = `rgba(0,0,0,${veilAlpha})`;
         ctx.fillRect(innerX, sanctumY, innerW, sanctumH);
       }
       const leafFullW = innerW / 2;
-      const leafVisW = leafFullW * Math.cos(doorAnimProgress * (76 * Math.PI / 180));
-      const drawDoorLeaf = (x, w, isLeft) => {
+      const leafVisW = Math.max(1, leafFullW * Math.cos(doorAnimProgress * (76 * Math.PI / 180)));
+      const drawExactDoorLeaf = (x, w, svgCanvas) => {
         ctx.save();
-        ctx.fillStyle = pal.door;
+        const dGrad = ctx.createLinearGradient(0, sanctumY, 0, sanctumY + sanctumH);
+        dGrad.addColorStop(0, pal.doorTop);
+        dGrad.addColorStop(0.5, pal.doorMid);
+        dGrad.addColorStop(1, pal.doorBot);
+        ctx.fillStyle = dGrad;
         ctx.fillRect(x, sanctumY, w, sanctumH);
-        ctx.strokeStyle = 'rgba(246, 216, 129, 0.65)';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x + 2, sanctumY + 4, Math.max(0, w - 4), sanctumH - 8);
-        if (w > 22) {
-          ctx.strokeStyle = 'rgba(201, 151, 44, 0.5)';
-          ctx.lineWidth = 1.2;
-          ctx.strokeRect(x + w * 0.14, sanctumY + 24, w * 0.72, sanctumH * 0.38);
-          ctx.strokeRect(x + w * 0.14, sanctumY + sanctumH * 0.54, w * 0.72, sanctumH * 0.38);
-          // Brass handle ring
-          const hx = isLeft ? x + w * 0.82 : x + w * 0.18;
-          ctx.strokeStyle = '#f3d27a';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.arc(hx, sanctumY + sanctumH * 0.5, Math.min(9, w * 0.12), 0, Math.PI * 2);
-          ctx.stroke();
+        if (svgCanvas) {
+          ctx.drawImage(svgCanvas, x, sanctumY, w, sanctumH);
+        }
+        // Subtle darkening as door swings inward
+        if (doorAnimProgress > 0.05) {
+          ctx.fillStyle = `rgba(0,0,0,${doorAnimProgress * 0.25})`;
+          ctx.fillRect(x, sanctumY, w, sanctumH);
         }
         ctx.restore();
       };
-      drawDoorLeaf(innerX, leafVisW, true);
-      drawDoorLeaf(innerX + innerW - leafVisW, leafVisW, false);
+      drawExactDoorLeaf(innerX, leafVisW, assets.doorLeft);
+      drawExactDoorLeaf(innerX + innerW - leafVisW, leafVisW, assets.doorRight);
 
-      // 7. Left & Right Carved Pillars
+      // 7. Left & Right Carved Stone Pillars
       const drawPillar = (x) => {
         const pGrad = ctx.createLinearGradient(x, 0, x + pillarW, 0);
-        pGrad.addColorStop(0, '#18100c');
-        pGrad.addColorStop(0.35, pal.pillar);
-        pGrad.addColorStop(0.5, '#201510');
-        pGrad.addColorStop(0.75, pal.pillar);
-        pGrad.addColorStop(1, '#18100c');
+        const stops = [0, 0.16, 0.32, 0.48, 0.66, 0.84, 1];
+        stops.forEach((st, idx) => pGrad.addColorStop(st, pal.pillarStops[idx]));
         ctx.fillStyle = pGrad;
         ctx.fillRect(x, sanctumY, pillarW, sanctumH);
-        [10, 95, 185, 275, sanctumH - 22].forEach((by) => {
-          ctx.fillStyle = '#d4a336';
-          ctx.fillRect(x, sanctumY + by, pillarW, 9);
+
+        const gGrad = ctx.createLinearGradient(x, 0, x + pillarW, 0);
+        [0, 0.32, 0.56, 0.78, 1].forEach((st, idx) => gGrad.addColorStop(st, pal.goldStops[idx]));
+        [[8, 16], [96, 10], [182, 14], [268, 10], [sanctumH - 26, 20]].forEach(([by, bh]) => {
+          ctx.fillStyle = gGrad;
+          ctx.fillRect(x, sanctumY + by, pillarW, bh);
         });
       };
       drawPillar(tx);
       drawPillar(tx + tw - pillarW);
 
-      // 8. Gopuram Roof (native Canvas 2D — never taints canvas in Safari)
-      drawGopuramRoof(ctx, tx - 10, gopuramY, tw + 20, gopuramH);
+      // 8. Exact Gopuram Roof SVG
+      if (assets.gopuram) {
+        ctx.drawImage(assets.gopuram, (W - gopuramW) / 2, gopuramY, gopuramW, gopuramH);
+      }
 
-      // 9. Altar Top Step + Brass Lamps
+      // 9. Dark Carved Altar Top Step + Exact Brass Lamp SVGs
       const altarY = sanctumY + sanctumH;
-      const altarH = 104;
-      ctx.fillStyle = pal.altar;
-      ctx.fillRect(tx - 8, altarY, tw + 16, altarH);
-      ctx.fillStyle = 'rgba(229, 189, 84, 0.65)';
-      ctx.fillRect(tx - 8, altarY, tw + 16, 2.5);
-
-      const drawLamp = (cx, baseY, tall) => {
-        ctx.save();
-        ctx.fillStyle = '#d4a02c';
-        if (tall) {
-          ctx.fillRect(cx - 3, baseY - 50, 6, 42);
-          ctx.beginPath(); ctx.ellipse(cx, baseY - 52, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(cx, baseY - 6, 15, 4, 0, 0, Math.PI * 2); ctx.fill();
-        } else {
-          ctx.beginPath(); ctx.ellipse(cx, baseY - 16, 18, 6, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(cx, baseY - 6, 10, 3, 0, 0, Math.PI * 2); ctx.fill();
-        }
-        if (lampsLit) {
-          const fy = tall ? baseY - 58 : baseY - 22;
-          const flick = Math.sin(now / 90 + cx) * 2;
-          const halo = ctx.createRadialGradient(cx, fy - 8, 2, cx, fy - 8, 34);
-          halo.addColorStop(0, 'rgba(255, 220, 100, 0.7)');
-          halo.addColorStop(1, 'rgba(255, 160, 20, 0)');
-          ctx.fillStyle = halo;
-          ctx.beginPath(); ctx.arc(cx, fy - 8, 34, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#ff9f1c';
-          ctx.beginPath();
-          ctx.moveTo(cx, fy - 20 - flick);
-          ctx.quadraticCurveTo(cx + 8, fy - 6, cx, fy);
-          ctx.quadraticCurveTo(cx - 8, fy - 6, cx, fy - 20 - flick);
-          ctx.fill();
-          ctx.fillStyle = '#fff9c4';
-          ctx.beginPath();
-          ctx.arc(cx, fy - 6, 3.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      };
-      drawLamp(tx + 54, altarY + altarH - 8, true);
-      drawLamp(W / 2, altarY + altarH - 8, false);
-      drawLamp(tx + tw - 54, altarY + altarH - 8, true);
-
-      // 10. Lower Granite Step + Live Aarti Thali
-      const lowerY = altarY + altarH;
-      const lowerH = 82;
-      ctx.fillStyle = pal.lower;
+      const altarW = 512;
+      const altarX = (W - altarW) / 2;
+      const altarH = 122;
+      const aGrad = ctx.createLinearGradient(0, altarY, 0, altarY + altarH);
+      aGrad.addColorStop(0, pal.altarTop);
+      aGrad.addColorStop(1, pal.altarBot);
+      ctx.fillStyle = aGrad;
       ctx.beginPath();
-      ctx.roundRect(tx - 18, lowerY, tw + 36, lowerH, [0, 0, 12, 12]);
+      ctx.roundRect(altarX, altarY, altarW, altarH, [6, 6, 0, 0]);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(201, 151, 44, 0.45)';
+      ctx.fillStyle = 'rgba(229, 189, 84, 0.65)';
+      ctx.fillRect(altarX, altarY, altarW, 2);
+
+      const drawLampHalo = (cx, cy, r) => {
+        if (!lampsLit) return;
+        const pulse = 1 + Math.sin(now / 110 + cx) * 0.08;
+        const halo = ctx.createRadialGradient(cx, cy, 4, cx, cy, r * pulse);
+        halo.addColorStop(0, 'rgba(255, 210, 80, 0.55)');
+        halo.addColorStop(1, 'rgba(255, 160, 20, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * pulse, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      const leftLampX = altarX + 36;
+      const rightLampX = altarX + altarW - 36 - 56;
+      const centerDiyaX = (W - 56) / 2;
+      const lampBottomY = altarY + altarH - 12;
+
+      drawLampHalo(leftLampX + 28, lampBottomY - 82, 42);
+      drawLampHalo(W / 2, lampBottomY - 34, 34);
+      drawLampHalo(rightLampX + 28, lampBottomY - 82, 42);
+
+      const imgL = lampsLit ? assets.lampLeftOn : assets.lampLeftOff;
+      const imgC = lampsLit ? assets.lampCenterOn : assets.lampCenterOff;
+      const imgR = lampsLit ? assets.lampRightOn : assets.lampRightOff;
+      if (imgL) ctx.drawImage(imgL, leftLampX, lampBottomY - 96, 56, 96);
+      if (imgC) ctx.drawImage(imgC, centerDiyaX, lampBottomY - 44, 56, 44);
+      if (imgR) ctx.drawImage(imgR, rightLampX, lampBottomY - 96, 56, 96);
+
+      // 10. Lower Granite Mandapam Step + Exact Brass Aarti Thali SVG
+      const lowerY = altarY + altarH;
+      const lowerW = 528;
+      const lowerX = (W - lowerW) / 2;
+      const lowerH = 82;
+      const lGrad = ctx.createLinearGradient(0, lowerY, 0, lowerY + lowerH);
+      lGrad.addColorStop(0, pal.lowerTop);
+      lGrad.addColorStop(1, pal.lowerBot);
+      ctx.fillStyle = lGrad;
+      ctx.beginPath();
+      ctx.roundRect(lowerX, lowerY, lowerW, lowerH, [0, 0, 12, 12]);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(201, 151, 44, 0.35)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // Map live Aarti thali position relative to stage
+      // Map live Aarti thali position relative to temple stage
       const stageRect = el('temple-stage')?.getBoundingClientRect();
       const thaliRect = el('aarti-thali')?.getBoundingClientRect();
+      const totalTempleH = lowerY + lowerH - gopuramY;
       let thaliX = W / 2;
       let thaliY = lowerY + lowerH / 2;
       if (stageRect && thaliRect && stageRect.width > 0 && stageRect.height > 0) {
         const relX = (thaliRect.left + thaliRect.width / 2 - stageRect.left) / stageRect.width;
         const relY = (thaliRect.top + thaliRect.height / 2 - stageRect.top) / stageRect.height;
         thaliX = tx + relX * tw;
-        thaliY = gopuramY + relY * (lowerY + lowerH - gopuramY);
+        thaliY = gopuramY + relY * totalTempleH;
       }
 
-      // Draw Aarti light trail
+      // Draw Aarti golden light trail
       if (stageRect && stageRect.width > 0 && trailPoints.length > 0) {
         for (const p of trailPoints) {
           const rx = tx + (p.x / stageRect.width) * tw;
-          const ry = gopuramY + (p.y / stageRect.height) * (lowerY + lowerH - gopuramY);
+          const ry = gopuramY + (p.y / stageRect.height) * totalTempleH;
           const g = ctx.createRadialGradient(rx, ry, 0, rx, ry, p.radius * 2.2);
           g.addColorStop(0, `rgba(255, 244, 180, ${p.alpha})`);
           g.addColorStop(0.5, `rgba(255, 168, 40, ${p.alpha * 0.55})`);
@@ -2107,23 +2127,17 @@
         }
       }
 
-      // Draw Brass Aarti Thali
-      ctx.save();
-      ctx.fillStyle = '#e5bd54';
-      ctx.beginPath(); ctx.ellipse(thaliX, thaliY + 6, 36, 12, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#c99326';
-      ctx.beginPath(); ctx.ellipse(thaliX, thaliY + 4, 28, 9, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#dc2626';
-      ctx.beginPath(); ctx.arc(thaliX - 16, thaliY + 5, 4, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath(); ctx.arc(thaliX + 16, thaliY + 5, 4, 0, Math.PI * 2); ctx.fill();
-      const tGlow = ctx.createRadialGradient(thaliX, thaliY - 6, 1, thaliX, thaliY - 6, 22);
-      tGlow.addColorStop(0, '#ffffff');
-      tGlow.addColorStop(0.4, 'rgba(255, 223, 115, 0.85)');
-      tGlow.addColorStop(1, 'rgba(255, 180, 40, 0)');
-      ctx.fillStyle = tGlow;
-      ctx.beginPath(); ctx.arc(thaliX, thaliY - 6, 22, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
+      // Draw Exact Brass Aarti Thali SVG + glow
+      const tHalo = ctx.createRadialGradient(thaliX, thaliY - 6, 4, thaliX, thaliY - 6, 38);
+      tHalo.addColorStop(0, 'rgba(255, 223, 115, 0.45)');
+      tHalo.addColorStop(1, 'rgba(255, 180, 40, 0)');
+      ctx.fillStyle = tHalo;
+      ctx.beginPath();
+      ctx.arc(thaliX, thaliY - 6, 38, 0, Math.PI * 2);
+      ctx.fill();
+      if (assets.thaliSvg) {
+        ctx.drawImage(assets.thaliSvg, thaliX - 45, thaliY - 27, 90, 54);
+      }
 
       // 11. Live Falling Flower Petals from DOM
       const petalLayer = el('petal-layer');
@@ -2134,7 +2148,7 @@
           const op = parseFloat(getComputedStyle(pEl).opacity || '1');
           if (op <= 0.02) return;
           const cx = tx + ((pr.left + pr.width / 2 - stageRect.left) / stageRect.width) * tw;
-          const cy = gopuramY + ((pr.top + pr.height / 2 - stageRect.top) / stageRect.height) * (lowerY + lowerH - gopuramY);
+          const cy = gopuramY + ((pr.top + pr.height / 2 - stageRect.top) / stageRect.height) * totalTempleH;
           ctx.save();
           ctx.globalAlpha = op;
           ctx.fillStyle = pEl.style.backgroundColor || '#f59e0b';
@@ -2145,6 +2159,8 @@
         });
       }
     }
+
+    let reelBlobUrl = null;
 
     function stopReelRecording() {
       if (reelRafId) {
@@ -2159,12 +2175,13 @@
       updateRecUI();
     }
 
-    function startReelRecording() {
+    async function startReelRecording() {
       if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
         showToast(t().toastRecUnsupported);
         return;
       }
       try {
+        await prepareReelAssets();
         const recCanvas = document.createElement('canvas');
         recCanvas.width = 540;
         recCanvas.height = 960; // 9:16 Instagram Reels vertical format
@@ -2178,7 +2195,6 @@
           }
         };
 
-        // Start stream BEFORE drawing so Safari/Chrome never reject captureStream
         const stream = recCanvas.captureStream(30);
         renderTempleFrameToCanvas(recCtx, recCanvas.width, recCanvas.height, performance.now());
 
@@ -2204,21 +2220,39 @@
           if (ev.data && ev.data.size > 0) reelChunks.push(ev.data);
         };
 
+        reelRecorder.onerror = (ev) => {
+          console.error('MediaRecorder error:', ev);
+          showToast('Recording error — try opening via http://localhost:8765');
+        };
+
         reelRecorder.onstop = () => {
           stream.getTracks().forEach((tr) => tr.stop());
           if (reelChunks.length > 0) {
-            const finalType = mimeType || 'video/mp4';
+            const finalType = (reelRecorder.mimeType || mimeType || 'video/mp4');
             const ext = finalType.includes('webm') ? 'webm' : 'mp4';
+            const filename = `temple-reel-${Date.now()}.${ext}`;
             const blob = new Blob(reelChunks, { type: finalType });
-            const url = URL.createObjectURL(blob);
+            if (reelBlobUrl) URL.revokeObjectURL(reelBlobUrl);
+            reelBlobUrl = URL.createObjectURL(blob);
+
+            const dlLink = el('link-download-reel');
+            if (dlLink) {
+              dlLink.href = reelBlobUrl;
+              dlLink.download = filename;
+              dlLink.classList.remove('hidden');
+              dlLink.classList.add('flex');
+            }
+
             const a = document.createElement('a');
-            a.href = url;
-            a.download = `temple-reel-${Date.now()}.${ext}`;
+            a.href = reelBlobUrl;
+            a.download = filename;
+            a.style.display = 'none';
             document.body.appendChild(a);
             a.click();
             a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 5000);
             showToast(t().toastRecSaved);
+          } else {
+            showToast('No video captured — open via http://localhost:8765 (not file://)');
           }
           reelChunks = [];
         };
@@ -2226,7 +2260,7 @@
         isRecordingReel = true;
         reelSeconds = 0;
         updateRecUI();
-        reelRecorder.start(250);
+        reelRecorder.start();
         reelRafId = requestAnimationFrame(drawLoop);
         showToast(t().toastRecStart);
 
