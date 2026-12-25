@@ -340,11 +340,60 @@
     </h1>
   </header>
 
-  <!-- Main Workspace: Shrine Stage + Right-Side Photo Selector -->
-  <div class="relative z-10 w-full max-w-[920px] flex flex-row items-start justify-center gap-4 sm:gap-6">
+  <!-- Main Workspace: Left Controls + Center Shrine Stage + Right Photo Selector -->
+  <div class="relative z-10 w-full max-w-[1180px] flex flex-col md:flex-row items-center md:items-start justify-center gap-3 sm:gap-5">
 
-  <!-- Main Mandapam Stage -->
-  <main id="shrine-stage" class="relative z-10 w-full max-w-[580px] flex flex-col items-center select-none overflow-hidden rounded-3xl px-2 sm:px-5 pt-3 pb-6">
+  <!-- Left-Side Panel: Pooja Actions, Garland Style & Theme -->
+  <aside class="control-panel relative z-10 w-full max-w-[460px] md:w-[190px] lg:w-[220px] xl:w-[240px] rounded-2xl p-3 sm:p-4 shadow-2xl space-y-3 shrink-0 md:sticky md:top-4 order-2 md:order-1">
+    <!-- Pooja Controls -->
+    <div class="space-y-2.5">
+      <h3 class="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-200">Pooja Actions</h3>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button id="btn-auto-aarti" type="button" class="temple-btn col-span-2 py-2 px-2 rounded-xl text-xs font-bold bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/60 text-amber-100">
+          🪔 Auto-Aarti
+        </button>
+        <button id="btn-ring-bell" type="button" class="temple-btn py-2 px-2 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-white/20 border border-amber-300/35 text-amber-100">
+          🔔 Bell
+        </button>
+        <button id="btn-shower-petals" type="button" class="temple-btn py-2 px-2 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-white/20 border border-amber-300/35 text-amber-100">
+          🌸 Petals
+        </button>
+        <button id="btn-toggle-lamps" type="button" class="temple-btn py-2 px-2 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-white/20 border border-amber-300/35 text-amber-100">
+          🔥 Lamps
+        </button>
+        <button id="btn-toggle-incense" type="button" class="temple-btn py-2 px-2 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-white/20 border border-amber-300/35 text-amber-100">
+          💨 Incense
+        </button>
+        <button id="btn-toggle-sound" type="button" class="temple-btn col-span-2 py-2 px-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-100">
+          🔊 Sound
+        </button>
+      </div>
+    </div>
+
+    <!-- Garland Styles -->
+    <div class="pt-3 border-t border-amber-300/20 space-y-2">
+      <h3 class="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-200">Garland Style</h3>
+      <div class="grid grid-cols-1 gap-1.5">
+        <button type="button" data-garland="marigold" class="garland-btn py-1.5 px-2 rounded-xl text-[11px] font-bold border border-amber-400 bg-amber-500/25 text-amber-100">Marigold &amp; Mango</button>
+        <button type="button" data-garland="rose" class="garland-btn py-1.5 px-2 rounded-xl text-[11px] font-semibold border border-white/15 bg-white/5 text-amber-100/80 hover:bg-white/10">Rose &amp; Jasmine</button>
+        <button type="button" data-garland="festive" class="garland-btn py-1.5 px-2 rounded-xl text-[11px] font-semibold border border-white/15 bg-white/5 text-amber-100/80 hover:bg-white/10">Festive Mix</button>
+      </div>
+    </div>
+
+    <!-- Mandapam Themes -->
+    <div class="pt-3 border-t border-amber-300/20 space-y-2">
+      <h3 class="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-200">Theme</h3>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button type="button" data-theme="rosewood" class="theme-btn py-1.5 px-2 rounded-xl text-[11px] font-bold border border-amber-400 bg-amber-500/25 text-amber-100">Rosewood</button>
+        <button type="button" data-theme="sandalwood" class="theme-btn py-1.5 px-2 rounded-xl text-[11px] font-semibold border border-white/15 bg-white/5 text-amber-100/80 hover:bg-white/10">Sandalwood</button>
+        <button type="button" data-theme="midnight" class="theme-btn py-1.5 px-2 rounded-xl text-[11px] font-semibold border border-white/15 bg-white/5 text-amber-100/80 hover:bg-white/10">Midnight</button>
+        <button type="button" data-theme="crimson" class="theme-btn py-1.5 px-2 rounded-xl text-[11px] font-semibold border border-white/15 bg-white/5 text-amber-100/80 hover:bg-white/10">Crimson</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Mandapam Stage (Center) -->
+  <main id="shrine-stage" class="relative z-10 w-full max-w-[540px] flex-1 flex flex-col items-center select-none overflow-hidden rounded-3xl px-2 sm:px-4 pt-3 pb-6 order-1 md:order-2">
 
     <!-- Golden Aarti Light Trail Overlay Canvas -->
     <canvas id="aarti-trail-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-40"></canvas>
@@ -692,7 +741,7 @@
   </main>
 
   <!-- Right-Side Vertical Selector Panel: Actors / Legends / Photos -->
-  <aside class="control-panel relative z-10 w-[195px] sm:w-[240px] lg:w-[270px] rounded-2xl p-3 sm:p-4 shadow-2xl space-y-3 shrink-0 sticky top-4">
+  <aside class="control-panel relative z-10 w-full max-w-[460px] md:w-[205px] lg:w-[235px] xl:w-[255px] rounded-2xl p-3 sm:p-4 shadow-2xl space-y-3 shrink-0 md:sticky md:top-4 order-3">
     <div>
       <h2 class="text-xs font-bold uppercase tracking-[0.18em] text-amber-200">Choose a Legend</h2>
       <p class="text-[11px] text-amber-200/65 mt-0.5">Select a star or upload your own photo</p>
@@ -759,94 +808,59 @@
 
   </div>
 
-  <!-- Minimal Classy Controls Below Stage -->
-  <section class="control-panel relative z-10 w-full max-w-[580px] rounded-2xl p-4 sm:p-5 mt-2 shadow-2xl space-y-4">
-
-    <!-- Quick Interactive Triggers -->
-    <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
-      <button id="btn-auto-aarti" type="button" class="temple-btn col-span-2 sm:col-span-1 py-2 px-2 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-amber-950 shadow">
-        🪔 Auto-Aarti
-      </button>
-      <button id="btn-ring-bell" type="button" class="temple-btn py-2 px-2 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-100">
-        🔔 Bells
-      </button>
-      <button id="btn-shower-petals" type="button" class="temple-btn py-2 px-2 rounded-xl text-xs font-bold bg-orange-500/20 hover:bg-orange-500/35 border border-orange-400/50 text-amber-100">
-        🌸 Petals
-      </button>
-      <button id="btn-toggle-lamps" type="button" class="temple-btn py-2 px-2 rounded-xl text-xs font-bold bg-yellow-500/20 hover:bg-yellow-500/35 border border-yellow-400/50 text-amber-100">
-        ✨ Lamps
-      </button>
-      <button id="btn-toggle-incense" type="button" class="temple-btn py-2 px-2 rounded-xl text-xs font-bold bg-stone-500/25 hover:bg-stone-500/40 border border-amber-300/40 text-amber-100">
-        🕯️ Incense
-      </button>
-      <button id="btn-toggle-sound" type="button" class="temple-btn py-2 px-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-100">
-        🔊 Sound
-      </button>
-    </div>
-
-    <!-- Upload Photo & Editable Plaque -->
-    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-amber-300/20">
-      <div class="sm:col-span-5 flex gap-2">
-        <button id="btn-upload-portrait" type="button" class="temple-btn flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-amber-950 shadow">
-          📷 Upload Photo
-        </button>
-        <button id="btn-clear-portrait" type="button" title="Reset placeholder" class="hidden temple-btn py-2 px-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-amber-200 border border-amber-300/30">
-          ↺
-        </button>
-      </div>
-      <div class="sm:col-span-7">
-        <input id="input-plaque" type="text" maxlength="28" value="LEGEND / SUPERSTAR" placeholder="Editable plaque name"
-          class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-black/45 border border-amber-300/40 text-amber-100 placeholder-amber-200/40 focus:outline-none focus:ring-2 focus:ring-amber-400" />
-      </div>
-    </div>
-
-    <!-- Garland Style Selector -->
-    <div class="pt-2 border-t border-amber-300/20">
-      <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-200/80 mb-2">Garland Style (Toran)</p>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <button type="button" data-garland="marigold" class="garland-btn py-2 px-2 rounded-xl text-[11px] font-bold border border-amber-400 bg-amber-500/25 text-amber-100">
-          🌼 Classic Marigold &amp; Mango
-        </button>
-        <button type="button" data-garland="rose" class="garland-btn py-2 px-2 rounded-xl text-[11px] font-semibold border border-white/15 bg-white/5 text-amber-100/80 hover:bg-white/10">
-          🌹 Royal Rose &amp; Jasmine
-        </button>
-        <button type="button" data-garland="festive" class="garland-btn py-2 px-2 rounded-xl text-[11px] font-semibold border border-white/15 bg-white/5 text-amber-100/80 hover:bg-white/10">
-          🎉 Festive Multicolor
-        </button>
-      </div>
-    </div>
-
-    <!-- Theme Switcher -->
-    <div class="pt-2 border-t border-amber-300/20">
-      <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-200/80 mb-2">Mandapam Theme</p>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <button type="button" data-theme="rosewood" class="theme-btn py-2 px-2 rounded-xl text-[11px] font-bold border border-amber-400 bg-amber-500/25 text-amber-100">
-          Rosewood &amp; Brass
-        </button>
-        <button type="button" data-theme="sandalwood" class="theme-btn py-2 px-2 rounded-xl text-[11px] font-semibold border border-white/15 bg-white/5 text-amber-100/80 hover:bg-white/10">
-          Sandalwood &amp; Gold
-        </button>
-        <button type="button" data-theme="midnight" class="theme-btn py-2 px-2 rounded-xl text-[11px] font-semibold border border-white/15 bg-white/5 text-amber-100/80 hover:bg-white/10">
-          Midnight Sanctum
-        </button>
-        <button type="button" data-theme="crimson" class="theme-btn py-2 px-2 rounded-xl text-[11px] font-semibold border border-white/15 bg-white/5 text-amber-100/80 hover:bg-white/10">
-          Royal Crimson Velvet
-        </button>
-      </div>
-    </div>
-  </section>
-
   <script>
-    // ---------- State ----------
-    let lampsLit = true;
-    let incenseLit = true;
+    // ---------- Core DOM & State Helpers ----------
+    const el = (id) => document.getElementById(id);
     let soundEnabled = true;
     let currentGarland = 'marigold';
+    let lampsLit = true;
+    let incenseLit = true;
     let audioCtx = null;
 
-    const el = (id) => document.getElementById(id);
+    // ---------- Real Aarti Audio Track (assets/sound.mp3) ----------
+    const aartiAudio = new Audio('assets/sound.mp3');
+    aartiAudio.loop = true;
+    aartiAudio.preload = 'auto';
+    aartiAudio.volume = 0;
+    let aartiFadeTimer = null;
 
-    // Ensure Web Audio Context is ready on user gesture
+    function startAartiAudio() {
+      if (!soundEnabled) return;
+      clearInterval(aartiFadeTimer);
+      try {
+        aartiAudio.play().catch(() => {});
+      } catch (e) {}
+      aartiFadeTimer = setInterval(() => {
+        if (!soundEnabled) {
+          stopAartiAudio(true);
+          return;
+        }
+        if (aartiAudio.volume < 0.72) {
+          aartiAudio.volume = Math.min(0.75, aartiAudio.volume + 0.08);
+        } else {
+          clearInterval(aartiFadeTimer);
+        }
+      }, 60);
+    }
+
+    function stopAartiAudio(immediate = false) {
+      clearInterval(aartiFadeTimer);
+      if (immediate) {
+        aartiAudio.pause();
+        aartiAudio.volume = 0;
+        return;
+      }
+      aartiFadeTimer = setInterval(() => {
+        if (aartiAudio.volume > 0.06) {
+          aartiAudio.volume = Math.max(0, aartiAudio.volume - 0.08);
+        } else {
+          aartiAudio.pause();
+          aartiAudio.volume = 0;
+          clearInterval(aartiFadeTimer);
+        }
+      }, 60);
+    }
+
     function ensureAudioContext() {
       if (!soundEnabled) return null;
       try {
@@ -1051,27 +1065,30 @@
     function showerPetals() {
       const layer = el('petal-layer');
       const palette = GARLANDS[currentGarland].petals;
-      for (let i = 0; i < 32; i++) {
-        const p = document.createElement('div');
-        p.className = 'petal';
-        const left = 5 + Math.random() * 90;
-        const size = 10 + Math.random() * 11;
-        const duration = 2.6 + Math.random() * 2.3;
+      for (let i = 0; i < 28; i++) {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        const size = 10 + Math.random() * 12;
+        const left = Math.random() * 100;
+        const duration = 3.2 + Math.random() * 2.6;
         const delay = Math.random() * 0.9;
-        p.style.left = `${left}%`;
-        p.style.width = `${size}px`;
-        p.style.height = `${size * 0.68}px`;
-        p.style.backgroundColor = palette[i % palette.length];
-        p.style.borderRadius = '70% 0 70% 0';
-        p.style.boxShadow = '0 2px 6px rgba(0,0,0,0.35)';
-        p.style.animationDuration = `${duration}s`;
-        p.style.animationDelay = `${delay}s`;
-        layer.appendChild(p);
-        setTimeout(() => p.remove(), (duration + delay + 0.25) * 1000);
+        const color = palette[Math.floor(Math.random() * palette.length)];
+
+        petal.style.left = `${left}%`;
+        petal.style.width = `${size}px`;
+        petal.style.height = `${size * 0.72}px`;
+        petal.style.backgroundColor = color;
+        petal.style.borderRadius = '60% 40% 60% 40%';
+        petal.style.boxShadow = '0 2px 5px rgba(0,0,0,0.28)';
+        petal.style.animationDuration = `${duration}s`;
+        petal.style.animationDelay = `${delay}s`;
+
+        layer.appendChild(petal);
+        setTimeout(() => petal.remove(), (duration + delay) * 1000 + 200);
       }
     }
 
-    // ---------- Lamps & Incense Toggles ----------
+    // ---------- Toggle Lamps (Vilakku + Center Diya) ----------
     function toggleLamps() {
       lampsLit = !lampsLit;
       document.querySelectorAll('.lamp-flame, .lamp-glow').forEach((node) => {
@@ -1079,6 +1096,7 @@
       });
     }
 
+    // ---------- Toggle Incense Smoke ----------
     function toggleIncense() {
       incenseLit = !incenseLit;
       el('smoke-container').classList.toggle('smoke-active', incenseLit);
@@ -1088,61 +1106,51 @@
     // ---------- Mandapam Themes ----------
     const THEMES = {
       rosewood: {
-        outer: '#140806', mid: '#2b100b', center: '#4a1c12',
-        sanctumTop: '#1d0906', sanctumBot: '#0d0302',
-        halo: 'rgba(251, 191, 36, 0.38)', ray: 'rgba(253, 224, 71, 0.085)',
-        woodDark: '#2a0f09', woodMid: '#4a1b10', woodLight: '#6e2c1a'
+        '--bg-outer': '#140806', '--bg-mid': '#2b100b', '--bg-center': '#4a1c12',
+        '--sanctum-top': '#1d0906', '--sanctum-bot': '#0d0302',
+        '--wood-dark': '#2a0f09', '--wood-mid': '#4a1b10', '--wood-light': '#6e2c1a',
+        '--halo-color': 'rgba(251, 191, 36, 0.38)', '--ray-color': 'rgba(253, 224, 71, 0.085)'
       },
       sandalwood: {
-        outer: '#26170b', mid: '#4e3118', center: '#7c5127',
-        sanctumTop: '#36200f', sanctumBot: '#1c0f07',
-        halo: 'rgba(254, 240, 138, 0.44)', ray: 'rgba(255, 247, 194, 0.1)',
-        woodDark: '#472a12', woodMid: '#724621', woodLight: '#a06834'
+        '--bg-outer': '#2a1f14', '--bg-mid': '#443220', '--bg-center': '#6a4e32',
+        '--sanctum-top': '#352618', '--sanctum-bot': '#1c130b',
+        '--wood-dark': '#3b2918', '--wood-mid': '#5e4328', '--wood-light': '#85613d',
+        '--halo-color': 'rgba(253, 224, 71, 0.42)', '--ray-color': 'rgba(254, 240, 138, 0.11)'
       },
       midnight: {
-        outer: '#040610', mid: '#0c1530', center: '#192a5e',
-        sanctumTop: '#070b1a', sanctumBot: '#03040b',
-        halo: 'rgba(253, 224, 71, 0.32)', ray: 'rgba(186, 230, 253, 0.075)',
-        woodDark: '#0f172a', woodMid: '#1e293b', woodLight: '#334155'
+        '--bg-outer': '#050814', '--bg-mid': '#0b1228', '--bg-center': '#18244d',
+        '--sanctum-top': '#0a1024', '--sanctum-bot': '#04060f',
+        '--wood-dark': '#0f172a', '--wood-mid': '#1e293b', '--wood-light': '#334155',
+        '--halo-color': 'rgba(251, 191, 36, 0.32)', '--ray-color': 'rgba(253, 224, 71, 0.075)'
       },
       crimson: {
-        outer: '#180408', mid: '#3b0914', center: '#6b1224',
-        sanctumTop: '#24050c', sanctumBot: '#120205',
-        halo: 'rgba(251, 191, 36, 0.38)', ray: 'rgba(253, 224, 71, 0.09)',
-        woodDark: '#2c0710', woodMid: '#520d1c', woodLight: '#7c182d'
+        '--bg-outer': '#1a0408', '--bg-mid': '#3a0a14', '--bg-center': '#631222',
+        '--sanctum-top': '#2a060e', '--sanctum-bot': '#120205',
+        '--wood-dark': '#300912', '--wood-mid': '#521120', '--wood-light': '#7a1c31',
+        '--halo-color': 'rgba(251, 191, 36, 0.4)', '--ray-color': 'rgba(253, 224, 71, 0.095)'
       }
     };
 
-    function setTheme(key) {
-      const t = THEMES[key];
-      if (!t) return;
-      const r = document.documentElement.style;
-      r.setProperty('--bg-outer', t.outer);
-      r.setProperty('--bg-mid', t.mid);
-      r.setProperty('--bg-center', t.center);
-      r.setProperty('--sanctum-top', t.sanctumTop);
-      r.setProperty('--sanctum-bot', t.sanctumBot);
-      r.setProperty('--halo-color', t.halo);
-      r.setProperty('--ray-color', t.ray);
-      r.setProperty('--wood-dark', t.woodDark);
-      r.setProperty('--wood-mid', t.woodMid);
-      r.setProperty('--wood-light', t.woodLight);
-
-      document.querySelectorAll('.theme-btn').forEach((btn) => {
-        const active = btn.dataset.theme === key;
-        btn.className = active
+    function setTheme(themeKey) {
+      const t = THEMES[themeKey] || THEMES.rosewood;
+      Object.entries(t).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+      document.querySelectorAll('.theme-btn').forEach((b) => {
+        const active = b.dataset.theme === themeKey;
+        b.className = active
           ? 'theme-btn py-2 px-2 rounded-xl text-[11px] font-bold border border-amber-400 bg-amber-500/25 text-amber-100'
           : 'theme-btn py-2 px-2 rounded-xl text-[11px] font-semibold border border-white/15 bg-white/5 text-amber-100/80 hover:bg-white/10';
       });
     }
 
-    // ---------- Portrait Upload ----------
-    function triggerUpload() { el('photo-input').click(); }
-    el('portrait-frame').addEventListener('click', triggerUpload);
-    el('btn-upload-portrait').addEventListener('click', triggerUpload);
+    // ---------- Portrait Upload & Plaque ----------
+    function triggerUpload() {
+      el('photo-input').click();
+    }
 
+    el('btn-upload-portrait')?.addEventListener('click', triggerUpload);
+    el('portrait-frame').addEventListener('click', triggerUpload);
     el('photo-input').addEventListener('change', (e) => {
-      const file = e.target.files[0];
+      const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
@@ -1150,42 +1158,43 @@
         el('portrait-img').classList.remove('hidden');
         el('portrait-placeholder').classList.add('hidden');
         el('portrait-hover').classList.remove('hidden');
-        el('btn-clear-portrait').classList.remove('hidden');
+        el('btn-clear-portrait')?.classList.remove('hidden');
       };
       reader.readAsDataURL(file);
     });
 
-    el('btn-clear-portrait').addEventListener('click', () => {
+    el('btn-clear-portrait')?.addEventListener('click', () => {
       el('photo-input').value = '';
       el('portrait-img').src = '';
       el('portrait-img').classList.add('hidden');
       el('portrait-placeholder').classList.remove('hidden');
       el('portrait-hover').classList.add('hidden');
-      el('btn-clear-portrait').classList.add('hidden');
+      el('btn-clear-portrait')?.classList.add('hidden');
     });
 
-    // ---------- Editable Plaque Name ----------
-    el('input-plaque').addEventListener('input', (e) => {
+    el('input-plaque')?.addEventListener('input', (e) => {
       el('plaque-text').textContent = e.target.value.trim() || 'LEGEND / SUPERSTAR';
     });
 
     // ---------- Event Listeners ----------
     el('bell-left').addEventListener('click', () => ringSingleBell('bell-left', 220.0, -0.45));
     el('bell-right').addEventListener('click', () => ringSingleBell('bell-right', 277.18, 0.45));
-    el('btn-ring-bell').addEventListener('click', ringBells);
-    el('btn-shower-petals').addEventListener('click', showerPetals);
+    el('btn-ring-bell')?.addEventListener('click', ringBells);
+    el('btn-shower-petals')?.addEventListener('click', showerPetals);
     el('diya-btn').addEventListener('click', toggleLamps);
-    el('btn-toggle-lamps').addEventListener('click', toggleLamps);
+    el('btn-toggle-lamps')?.addEventListener('click', toggleLamps);
     document.querySelectorAll('.vilakku-toggle').forEach((btn) => btn.addEventListener('click', toggleLamps));
     el('incense-btn').addEventListener('click', toggleIncense);
-    el('btn-toggle-incense').addEventListener('click', toggleIncense);
-    el('btn-toggle-sound').addEventListener('click', () => {
+    el('btn-toggle-incense')?.addEventListener('click', toggleIncense);
+    el('btn-toggle-sound')?.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       const btn = el('btn-toggle-sound');
+      if (!btn) return;
       if (soundEnabled) {
         btn.textContent = '🔊 Sound';
         btn.className = 'temple-btn py-2 px-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-100';
       } else {
+        stopAartiAudio(true);
         btn.textContent = '🔇 Muted';
         btn.className = 'temple-btn py-2 px-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/25 text-amber-100/70';
       }
@@ -1220,7 +1229,8 @@
         const icon = btn.dataset.presetIcon || '⭐';
         const sub = btn.dataset.presetSub || 'Tap to upload photo';
 
-        el('input-plaque').value = name;
+        const inputPlaque = el('input-plaque');
+        if (inputPlaque) inputPlaque.value = name;
         el('plaque-text').textContent = name;
 
         if (imgSrc) {
@@ -1228,7 +1238,7 @@
           el('portrait-img').classList.remove('hidden');
           el('portrait-placeholder').classList.add('hidden');
           el('portrait-hover').classList.remove('hidden');
-          el('btn-clear-portrait').classList.remove('hidden');
+          el('btn-clear-portrait')?.classList.remove('hidden');
         } else {
           el('portrait-img').src = '';
           el('portrait-img').classList.add('hidden');
@@ -1462,6 +1472,7 @@
       thaliEl.classList.remove('returning');
       thaliEl.classList.add('dragging');
       thaliEl.setPointerCapture(e.pointerId);
+      startAartiAudio();
 
       const stageRect = stageEl.getBoundingClientRect();
       const x = e.clientX - stageRect.left;
@@ -1485,6 +1496,7 @@
       isDraggingThali = false;
       thaliEl.classList.remove('dragging');
       try { thaliEl.releasePointerCapture(e.pointerId); } catch (_) {}
+      stopAartiAudio();
       returnThaliToAltar();
       resetAartiCounterSoon();
     }
@@ -1496,8 +1508,10 @@
     function startAutoAarti() {
       if (isAutoAartiRunning || isDraggingThali) return;
       isAutoAartiRunning = true;
-      btnAutoAarti.disabled = true;
-      btnAutoAarti.textContent = '✨ Doing Aarti...';
+      if (btnAutoAarti) {
+        btnAutoAarti.disabled = true;
+        btnAutoAarti.textContent = '✨ Doing Aarti...';
+      }
       aartiTooltip.classList.add('hidden');
 
       accumulatedAngle = 0;
@@ -1505,6 +1519,7 @@
       completedCircles = 0;
       aartiCountNum.textContent = '0';
       aartiCounter.classList.remove('hidden');
+      startAartiAudio();
 
       const startTime = performance.now();
       const durationMs = 18000; // Calm, graceful meditative pace: 6.0s per full circle (3 circles)
@@ -1525,8 +1540,11 @@
           autoAartiRaf = requestAnimationFrame(step);
         } else {
           isAutoAartiRunning = false;
-          btnAutoAarti.disabled = false;
-          btnAutoAarti.textContent = '🪔 Auto-Aarti';
+          if (btnAutoAarti) {
+            btnAutoAarti.disabled = false;
+            btnAutoAarti.textContent = '🪔 Auto-Aarti';
+          }
+          stopAartiAudio();
           returnThaliToAltar();
           resetAartiCounterSoon();
         }
@@ -1534,9 +1552,8 @@
       autoAartiRaf = requestAnimationFrame(step);
     }
 
-    btnAutoAarti.addEventListener('click', startAutoAarti);
+    btnAutoAarti?.addEventListener('click', startAutoAarti);
 
-    // Golden Light Trail & Sparkle Render Loop
     function renderAartiTrail() {
       const w = trailCanvas.width;
       const h = trailCanvas.height;
