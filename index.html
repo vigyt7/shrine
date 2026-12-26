@@ -999,9 +999,12 @@
     let lastAngle = null;
     let cumulativeAngle = 0;
     let trailPoints = [];
+    let activePetals = [];
     let audioFadeTimer = null;
     let bellAudioTimeout = null;
     let audioCtx = null;
+    let recAudioDest = null;
+    let aartiAudioSource = null;
 
     const el = (id) => document.getElementById(id);
     const aartiAudio = el('aarti-audio');
@@ -1019,13 +1022,23 @@
     }
 
     /**
-     * Web Audio bronze temple bell chime
+     * Web Audio bronze temple bell chime + shared recording audio bus
      */
     function ensureAudioContext() {
       try {
         if (!audioCtx) {
           const Ctx = window.AudioContext || window.webkitAudioContext;
           if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && !recAudioDest && typeof audioCtx.createMediaStreamDestination === 'function') {
+          recAudioDest = audioCtx.createMediaStreamDestination();
+        }
+        if (audioCtx && aartiAudio && !aartiAudioSource) {
+          try {
+            aartiAudioSource = audioCtx.createMediaElementSource(aartiAudio);
+            aartiAudioSource.connect(audioCtx.destination);
+            if (recAudioDest) aartiAudioSource.connect(recAudioDest);
+          } catch (_) {}
         }
         if (audioCtx && audioCtx.state === 'suspended') {
           audioCtx.resume().catch(() => {});
@@ -1051,6 +1064,7 @@
           gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8 / (i + 1));
           osc.connect(gain);
           gain.connect(audioCtx.destination);
+          if (recAudioDest) gain.connect(recAudioDest);
           osc.start(now);
           osc.stop(now + 1.9);
         });
@@ -1062,6 +1076,7 @@
      */
     function startAartiAudio() {
       if (!soundEnabled || !aartiAudio) return;
+      ensureAudioContext();
       try {
         clearInterval(audioFadeTimer);
         aartiAudio.volume = 0.25;
@@ -1400,7 +1415,21 @@
         petal.style.animationDelay = `${delay}s`;
 
         layer.appendChild(petal);
-        const landMs = (duration + delay) * 1000;
+        const nowTs = performance.now();
+        const durationMs = duration * 1000;
+        const delayMs = delay * 1000;
+        activePetals.push({
+          leftPct: left / 100,
+          w: size,
+          h: size * 0.78,
+          color,
+          createdAt: nowTs,
+          delayMs,
+          durationMs,
+          lingerMs,
+          fadeMs: 1200
+        });
+        const landMs = durationMs + delayMs;
         setTimeout(() => {
           petal.style.opacity = '0';
         }, landMs + lingerMs);
@@ -2139,24 +2168,51 @@
         ctx.drawImage(assets.thaliSvg, thaliX - 45, thaliY - 27, 90, 54);
       }
 
-      // 11. Live Falling Flower Petals from DOM
-      const petalLayer = el('petal-layer');
-      if (petalLayer && stageRect && stageRect.width > 0) {
-        const petals = petalLayer.querySelectorAll('.petal-item');
-        petals.forEach((pEl) => {
-          const pr = pEl.getBoundingClientRect();
-          const op = parseFloat(getComputedStyle(pEl).opacity || '1');
-          if (op <= 0.02) return;
-          const cx = tx + ((pr.left + pr.width / 2 - stageRect.left) / stageRect.width) * tw;
-          const cy = gopuramY + ((pr.top + pr.height / 2 - stageRect.top) / stageRect.height) * totalTempleH;
-          ctx.save();
-          ctx.globalAlpha = op;
-          ctx.fillStyle = pEl.style.backgroundColor || '#f59e0b';
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, Math.max(4, pr.width * 0.5), Math.max(3, pr.height * 0.5), 0.4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        });
+      // 11. Exact Falling Flower Petals (same curve, organic shape, rotation, drift & linger as DOM)
+      const stageH = stageRect && stageRect.height > 0 ? stageRect.height : 690;
+      const yScale = totalTempleH / stageH;
+      for (let i = activePetals.length - 1; i >= 0; i--) {
+        const p = activePetals[i];
+        const elapsed = now - p.createdAt - p.delayMs;
+        if (elapsed < 0) continue;
+        if (elapsed > p.durationMs + p.lingerMs + p.fadeMs) {
+          activePetals.splice(i, 1);
+          continue;
+        }
+        const rawT = Math.min(1, elapsed / p.durationMs);
+        // Match CSS ease-in timing curve
+        const eased = rawT * rawT * (1.5 - 0.5 * rawT);
+        let alpha = 0.95;
+        if (elapsed > p.durationMs + p.lingerMs) {
+          const fadeT = (elapsed - p.durationMs - p.lingerMs) / p.fadeMs;
+          alpha = Math.max(0, 0.9 * (1 - fadeT));
+        } else if (rawT > 0.75) {
+          alpha = 0.95 - ((rawT - 0.75) / 0.25) * 0.05;
+        }
+        if (alpha <= 0.01) continue;
+
+        const px = tx + p.leftPct * tw + eased * 35;
+        const py = gopuramY + (-20 + eased * 560) * yScale;
+        const angle = eased * (320 * Math.PI / 180);
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(angle);
+        ctx.globalAlpha = alpha;
+        ctx.shadowColor = 'rgba(0,0,0,0.32)';
+        ctx.shadowBlur = 5;
+        ctx.shadowOffsetY = 2;
+        ctx.fillStyle = p.color;
+        // Organic petal shape matching border-radius: 60% 40% 70% 30%
+        const rx = p.w * 0.5;
+        const ry = p.h * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -ry);
+        ctx.bezierCurveTo(rx * 1.15, -ry * 0.9, rx * 1.05, ry * 0.65, 0, ry);
+        ctx.bezierCurveTo(-rx * 0.85, ry * 0.85, -rx * 1.1, -ry * 0.55, 0, -ry);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
       }
     }
 
@@ -2195,7 +2251,13 @@
           }
         };
 
-        const stream = recCanvas.captureStream(30);
+        ensureAudioContext();
+        const videoStream = recCanvas.captureStream(30);
+        const tracks = [...videoStream.getVideoTracks()];
+        if (recAudioDest && recAudioDest.stream) {
+          tracks.push(...recAudioDest.stream.getAudioTracks());
+        }
+        const stream = new MediaStream(tracks);
         renderTempleFrameToCanvas(recCtx, recCanvas.width, recCanvas.height, performance.now());
 
         const mimeCandidates = [
@@ -2226,7 +2288,7 @@
         };
 
         reelRecorder.onstop = () => {
-          stream.getTracks().forEach((tr) => tr.stop());
+          videoStream.getTracks().forEach((tr) => tr.stop());
           if (reelChunks.length > 0) {
             const finalType = (reelRecorder.mimeType || mimeType || 'video/mp4');
             const ext = finalType.includes('webm') ? 'webm' : 'mp4';
